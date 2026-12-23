@@ -3,7 +3,24 @@
 This project is dedicated to extracting the text from a series of scanned photos and storing it as exif data for easy classification. The photos were scanned using ScanMyPhotos.com with a resolution of 300 dpi. There are approximately 6000 photos in total to scan.
 
 ## Dependencies
-The dependencies for this project can be found in requirements.txt, although this isn't accurate because I haven't quite gotten a chance to **really** learn how virtualenvs work.... Definitely required: PIL (Pillow), tesseract.
+Use Python 3.12 and install the system Tesseract OCR executable (available on PATH, or set `TESSERACT_CMD` to its executable path).
+
+```sh
+python -m venv venv
+# Activate the environment for your platform, then:
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+`requirements.in` lists the five libraries actually imported by the project. The checked-in `requirements.txt` pins their resolved dependency graph. The old environment snapshot included unrelated TensorFlow, AWS CLI, packaging and notebook tools that are not imported here; they are intentionally excluded, rather than upgrading a second application environment. Refresh the lock with:
+
+```sh
+uv pip compile --upgrade --universal --python-version 3.12 requirements.in -o requirements.txt
+```
+
+Security note (2026-12-23): pip-audit reports [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) for Pillow 13.0.0 (latest released at this check); there is no released fix. The project does not call the vulnerable ImageMath divide/modulo operations. Recheck the advisory before the next lock refresh, and use trusted image inputs.
+
+The tests use generated images only. The experimental image viewer reads the third file in `photos/raw/`; the EXIF editor rewrites the second file **in place**, so use copies when trying it.
 
 ## Photos
 

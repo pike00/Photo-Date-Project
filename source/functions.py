@@ -73,7 +73,7 @@ def show_images_one_per_row(filenames, crop_parameters):
                                         saturation_min=saturation_min,
                                         saturation_max=saturation_max,
                                         value_min=value_min,
-                                        value_m=value_max)
+                                        value_max=value_max)
         image_color_filter = image_color_filter.resize((1500,800))
 
         filtered_string = "Filtered: " + \
@@ -81,7 +81,7 @@ def show_images_one_per_row(filenames, crop_parameters):
                           str(saturation_min) + "<s<" + str(saturation_max) + " " + \
                           str(value_min) + "<v<" + str(value_max)
 
-        image_dict[image_fil] = image_crop
+        image_dict[image_filename] = image_crop
         # image_dict[filtered_string] = image_color_filter
 
         images.append(image_dict)
@@ -114,7 +114,14 @@ def show_images_one_per_row(filenames, crop_parameters):
 
 import pytesseract
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Use a configured executable or the system PATH; keep the historical
+# Windows default only when that installation actually exists.
+tesseract_cmd = os.environ.get("TESSERACT_CMD")
+windows_tesseract = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+if tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
+elif os.name == "nt" and os.path.isfile(windows_tesseract):
+    pytesseract.pytesseract.tesseract_cmd = windows_tesseract
 def ocr_image(image):
     return pytesseract.image_to_string(
         image,

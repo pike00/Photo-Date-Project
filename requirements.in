@@ -1,0 +1,7 @@
+# Direct runtime dependencies only; generate requirements.txt with
+# uv pip compile --upgrade --universal --python-version 3.12 requirements.in -o requirements.txt
+Pillow
+matplotlib
+scikit-image
+pytesseract
+exif
